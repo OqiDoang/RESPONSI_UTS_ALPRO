@@ -1,0 +1,168 @@
+#include <iostream>
+#include <fstream>
+#include <string>
+
+using namespace std;
+
+const int MAX = 100;
+
+// Array 1 Dimensi Global (Materi Array)
+string tugasNama[MAX];
+string tugasMatkul[MAX];
+string tugasDeadline[MAX];
+bool tugasStatus[MAX]; // false = Aktif, true = Selesai
+int jumlahTugas = 0;
+
+// Fungsi Rekursif untuk Menampilkan Riwayat Tugas Selesai (Materi Rekursi)
+void tampilkanRiwayatRekursif(int indeks) {
+    // Base Case Rekursi
+    if (indeks >= jumlahTugas) {
+        return;
+    }
+    
+    // Kondisional memeriksa status tugas
+    if (tugasStatus[indeks] == true) {
+        cout << "- " << tugasNama[indeks] << " [" << tugasMatkul[indeks] << "]" << endl;
+    }
+    
+    // Alur Rekursif (Memanggil diri sendiri dengan parameter iteratif)
+    tampilkanRiwayatRekursif(indeks + 1);
+}
+
+int main() {
+    // Kredensial Login Statis
+    const string usernameBenar = "Syauqi";
+    const string nimBenar = "2500018110";
+    
+    string inputUser, inputPass;
+    
+    // 1. SEKUEN LOG IN
+    cout << "=========================================" << endl;
+    cout << "     LOGIN UTAMA APLIKASI TASKKU         " << endl;
+    cout << "=========================================" << endl;
+    cout << "Masukkan Nama (Username) : "; cin >> inputUser;
+    cout << "Masukkan NIM (Password)  : "; cin >> inputPass;
+    
+    // 2. KONDISIONAL VALIDASI
+    if (inputUser != usernameBenar || inputPass != nimBenar) {
+        cout << "\n[Error] Login gagal! Kombinasi salah." << endl;
+        return 0; // Menghentikan program sekuensial
+    }
+    
+    cout << "\n[Sukses] Berhasil masuk! Selamat datang, " << inputUser << ".\n" << endl;
+    
+    int pilihan;
+    
+    // 3. PERULANGAN ITERATIF (do-while)
+    do {
+        cout << "============= MENU TASKKU =============" << endl;
+        cout << "1. Tambahkan Tugas Baru" << endl;
+        cout << "2. Lihat Daftar Tugas Aktif" << endl;
+        cout << "3. Tandai Tugas Selesai (Done)" << endl;
+        cout << "4. Lihat Riwayat Tugas Selesai" << endl;
+        cout << "5. Hapus Tugas dari Daftar" << endl;
+        cout << "6. Ekspor Seluruh Arsip (.txt)" << endl;
+        cout << "7. Keluar Sistem" << endl;
+        cout << "=======================================" << endl;
+        cout << "Pilih Opsi Anda (1-7): ";
+        cin >> pilihan;
+        cin.ignore(); // Membersihkan buffer input
+        
+        // KONDISIONAL STRUKTUR MENU (switch-case)
+        switch(pilihan) {
+            case 1: // Tambah Tugas (Sekuen & Array)
+                if (jumlahTugas < MAX) {
+                    cout << "\nNama Tugas   : "; getline(cin, tugasNama[jumlahTugas]);
+                    cout << "Mata Kuliah  : "; getline(cin, tugasMatkul[jumlahTugas]);
+                    cout << "Tenggat (DL) : "; getline(cin, tugasDeadline[jumlahTugas]);
+                    tugasStatus[jumlahTugas] = false; // Set default aktif
+                    jumlahTugas++;
+                    cout << "[Berhasil] Tugas baru ditambahkan!\n" << endl;
+                } else {
+                    cout << "[Peringatan] Memori tugas penuh!\n" << endl;
+                }
+                break;
+                
+            case 2: // Lihat Tugas Aktif (Perulangan Iteratif)
+                cout << "\n--- DAFTAR TUGAS AKTIF ---" << endl;
+                {
+                    bool adaAktif = false;
+                    for (int i = 0; i < jumlahTugas; i++) {
+                        if (!tugasStatus[i]) {
+                            cout << i + 1 << ". " << tugasNama[i] 
+                                 << " | Matkul: " << tugasMatkul[i] 
+                                 << " | DL: " << tugasDeadline[i] << endl;
+                            adaAktif = true;
+                        }
+                    }
+                    if (!adaAktif) cout << "(Tidak ada tugas aktif yang tersisa)" << endl;
+                }
+                cout << "--------------------------\n" << endl;
+                break;
+                
+            case 3: // Menandai Tugas Selesai (Kondisional & Array)
+                cout << "\nMasukkan nomor tugas yang telah selesai: ";
+                int nomorSelesai;
+                cin >> nomorSelesai;
+                if (nomorSelesai > 0 && nomorSelesai <= jumlahTugas) {
+                    tugasStatus[nomorSelesai - 1] = true;
+                    cout << "[Sukses] Tugas sukses ditandai SELESAI.\n" << endl;
+                } else {
+                    cout << "[Error] Nomor tugas tidak ditemukan.\n" << endl;
+                }
+                break;
+                
+            case 4: // Menggunakan Fungsi Rekursi
+                cout << "\n--- RIWAYAT TUGAS SELESAI (DONE) ---" << endl;
+                tampilkanRiwayatRekursif(0);
+                cout << "------------------------------------\n" << endl;
+                break;
+                
+            case 6: // Simpan data ke File .txt (Sekuen Eksternal)
+                {
+                    ofstream fileArsip("arsip_tugas.txt");
+                    if (fileArsip.is_open()) {
+                        fileArsip << "=== ARSIP DAFTAR TUGAS RAKA ===\n";
+                        for (int i = 0; i < jumlahTugas; i++) {
+                            fileArsip << "Tugas: " << tugasNama[i] 
+                                      << " | Matkul: " << tugasMatkul[i] 
+                                      << " | Status: " << (tugasStatus[i] ? "Selesai" : "Aktif") << "\n";
+                        }
+                        fileArsip.close();
+                        cout << "\n[Sukses] Seluruh data berhasil dicatat di 'arsip_tugas.txt'.\n" << endl;
+                    } else {
+                        cout << "\n[Error] Gagal membuka/membuat file arsip.\n" << endl;
+                    }
+                }
+                break;
+                
+            case 5: // Hapus Elemen Array 1 Dimensi
+                cout << "\nMasukkan nomor tugas yang ingin dihapus total: ";
+                int nomorHapus;
+                cin >> nomorHapus;
+                if (nomorHapus > 0 && nomorHapus <= jumlahTugas) {
+                    // Perulangan Menggeser Elemen Array ke Kiri
+                    for (int j = nomorHapus - 1; j < jumlahTugas - 1; j++) {
+                        tugasNama[j] = tugasNama[j + 1];
+                        tugasMatkul[j] = tugasMatkul[j + 1];
+                        tugasDeadline[j] = tugasDeadline[j + 1];
+                        tugasStatus[j] = tugasStatus[j + 1];
+                    }
+                    jumlahTugas--;
+                    cout << "[Sukses] Tugas berhasil dieliminasi dari daftar.\n" << endl;
+                } else {
+                    cout << "[Error] Nomor tidak valid.\n" << endl;
+                }
+                break;
+                
+            case 7:
+                cout << "\nSistem dihentikan. Selamat berorganisasi, Raka!" << endl;
+                break;
+                
+            default:
+                cout << "\n[Peringatan] Menu pilihan tidak tersedia!\n" << endl;
+        }
+    } while (pilihan != 7);
+    
+    return 0;
+}
